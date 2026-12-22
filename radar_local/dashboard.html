@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Local</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16202a;--mut:#66727f;--line:#e1e5ea;--ac:#0f766e;--ac2:#0b5a54;--warn:#b45309;--bad:#b91c1c;--ok:#15803d;--r:12px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;flex-wrap:wrap}
+header h1{font-size:1.1rem;margin:0}.sp{flex:1}
+.meter{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--mut)}.bar{width:110px;height:6px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.btn{border:1px solid var(--line);background:var(--card);padding:.5rem .85rem;border-radius:9px;cursor:pointer}.btn:hover{border-color:var(--ac)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p:hover{background:var(--ac2)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.s{padding:.3rem .6rem;font-size:.85rem}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+main{display:grid;grid-template-columns:310px minmax(0,1fr) minmax(0,520px);gap:1rem;padding:1rem;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem}
+.card h2{font-size:.95rem;margin:0 0 .7rem}
+label{display:block;font-size:.8rem;color:var(--mut);margin:.6rem 0 .2rem}
+input[type=text],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;padding:.45rem .6rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{resize:vertical;min-height:62px}
+.row{display:flex;gap:.5rem}.row>*{flex:1}.chk{display:flex;align-items:center;gap:.4rem;margin:.35rem 0;font-size:.88rem;color:var(--ink)}
+.est{font-size:.8rem;color:var(--mut);margin:.7rem 0}.est b{color:var(--ink)}.warn{color:var(--warn)}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:.6rem 0 .3rem;display:none}.prog i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+.jm{font-size:.82rem;color:var(--mut)}.jm.err{color:var(--bad)}
+.tool{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}.tool input[type=text]{max-width:200px}.tool select{width:auto}
+.lead{display:grid;grid-template-columns:auto 46px minmax(0,1fr) auto;gap:.7rem;align-items:center;padding:.7rem .5rem;border-top:1px solid var(--line);cursor:pointer}
+.lead:hover,.lead.sel{background:#f0f7f6}.lead .n{font-weight:600}.lead .m{font-size:.8rem;color:var(--mut)}
+.sc{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;color:#fff}
+.tag{display:inline-block;padding:.1rem .5rem;border-radius:99px;font-size:.72rem;font-weight:600;background:#e8eef2;color:#35505f;margin-right:.25rem}
+.tag.g{background:#dcfce7;color:#166534}.tag.o{background:#ffedd5;color:#9a3412}.tag.r{background:#fee2e2;color:#991b1b}
+.empty{padding:2rem 1rem;text-align:center;color:var(--mut)}
+.tabs{display:flex;gap:.2rem;border-bottom:1px solid var(--line);margin:-.2rem 0 .9rem}.tabs button{border:0;background:none;padding:.5rem .8rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--mut)}.tabs button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:.3rem .8rem;font-size:.88rem}.kv dt{color:var(--mut)}.kv dd{margin:0;word-break:break-word}
+ul.pl{margin:.3rem 0 .8rem;padding-left:1.1rem}ul.pl li{margin:.2rem 0}.sev3{color:var(--bad)}.sev2{color:var(--warn)}
+.sub{font-size:.78rem;color:var(--mut);margin:.9rem 0 .3rem;font-weight:600}
+.ch{border:1px solid var(--line);border-radius:10px;padding:.7rem;margin:.5rem 0}.ch .t{font-weight:600}.ch .d{font-size:.8rem;color:var(--mut);margin:.2rem 0 .5rem}
+.ch.alta{border-color:#86efac;background:#f6fef9}
+pre.msg{white-space:pre-wrap;font:inherit;background:#f7f8fa;border:1px solid var(--line);border-radius:8px;padding:.6rem;margin:.3rem 0;font-size:.85rem}
+.pv{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin:.6rem 0}.pv iframe{width:100%;height:520px;border:0;display:block;margin:0 auto;transition:width .3s}
+.edgrid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.editor{border:1px solid var(--line);border-radius:10px;padding:.75rem;margin:.6rem 0;background:#fafbfc}.editor label{margin:.25rem 0}.editor input[type=color]{height:38px;padding:2px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}.editor input[type=file]{width:100%;font-size:.8rem}
+@media(max-width:760px){.edgrid{grid-template-columns:1fr}}
+table.dm{width:100%;border-collapse:collapse;font-size:.88rem}table.dm td{padding:.4rem .3rem;border-top:1px solid var(--line)}
+.box{background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:.6rem .8rem;font-size:.82rem;margin:.8rem 0}
+.modal{position:fixed;inset:0;background:rgba(15,23,32,.5);display:none;place-items:center;z-index:50;padding:1rem}.modal.on{display:grid}
+.modal .card{max-width:620px;width:100%;max-height:88vh;overflow:auto}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7rem 1rem;border-radius:10px;z-index:60;max-width:90vw;display:none}
+@media(max-width:1180px){main{grid-template-columns:300px minmax(0,1fr)}#det{grid-column:1/-1}}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Radar Local</h1>
+  <div class="meter" title="Chamadas à API do Google neste mês"><span id="uso">0/0</span><div class="bar"><i id="usoBar"></i></div></div>
+  <span class="sp"></span>
+  <button class="btn" id="bManual">+ Cadastrar lead manualmente</button>
+  <button class="btn" id="bDemo">Carregar demonstração</button>
+  <label class="btn" style="margin:0;color:inherit;font-size:inherit">Importar CSV<input type="file" id="fCsv" accept=".csv,text/csv" hidden></label>
+  <button class="btn" id="bAjuda">Se der erro</button>
+  <button class="btn p" id="bCfg">Configurações</button>
+</header>
+<main>
+<aside class="card">
+  <h2>1. Buscar no Google Maps</h2>
+  <label>Nichos (um por linha)</label><textarea id="nichos" style="min-height:110px" placeholder="Ex.: dentista&#10;clínica de estética"></textarea>
+  <div class="row" style="margin-top:.3rem"><button class="btn s" type="button" id="bAmplo">Todos os nichos</button><button class="btn s" type="button" id="bLimpa">Limpar</button></div>
+  <label>Áreas (um por linha)</label><textarea id="areas" placeholder="Penha, Rio de Janeiro">Penha, Rio de Janeiro</textarea>
+  <label>Site do negócio</label>
+  <select id="fSite"><option value="sem_ou_fraco">Sem site ou site fraco (recomendado)</option><option value="sem">Só sem site próprio</option><option value="qualquer">Qualquer</option></select>
+  <div class="row"><div><label>Nota mín.</label><input type="number" id="fNota" value="4.0" step="0.1" min="0" max="5"></div><div><label>Aval. mín.</label><input type="number" id="fMin" value="10" min="0"></div><div><label>Aval. máx.</label><input type="number" id="fMax" value="800" min="0"></div></div>
+  <div class="jm">1 página traz até 20 resultados por nicho e área. Mais páginas ou nichos aumentam o tempo e as chamadas.</div>
+  <label>Excluir nomes com (vírgula)</label><input type="text" id="fExc" placeholder="drogaria, rede">
+  <div class="chk"><input type="checkbox" id="fCel"><label style="margin:0;color:inherit">Só celular (provável WhatsApp)</label></div>
+  <div class="chk"><input type="checkbox" id="fRede" checked><label style="margin:0;color:inherit">Excluir redes e franquias</label></div>
+  <div class="row"><div><label>Páginas/busca</label><select id="fPag"><option selected>1</option><option>2</option><option>3</option></select></div><div><label>Máx. chamadas</label><input type="number" id="fMaxC" value="60" min="1"></div></div>
+  <div class="est" id="est"></div>
+  <button class="btn p" style="width:100%" id="bBuscar">Buscar leads</button>
+  <div class="prog" id="prog"><i></i></div><div class="jm" id="jm"></div>
+</aside>
+
+<section class="card">
+  <h2>2. Leads <span id="cnt" style="color:var(--mut);font-weight:400"></span></h2>
+  <div class="tool">
+    <input type="text" id="q" placeholder="Filtrar por nome...">
+    <select id="fStatus"><option value="">Todos os status</option><option value="novo">Novos</option><option value="site_pronto">Site pronto</option><option value="contatado">Contatados</option><option value="respondeu">Responderam</option><option value="vendido">Vendidos</option><option value="descartado">Descartados</option></select>
+    <button class="btn s" id="bAll">Selecionar todos</button>
+    <span class="sp"></span>
+    <button class="btn p" id="bGerar">Preparar pacotes para IAs</button>
+  </div>
+  <div id="lista"></div>
+</section>
+
+<section class="card" id="det" style="display:none"></section>
+</main>
+
+<div class="modal" id="mCfg"><div class="card">
+  <h2>Configurações</h2>
+  <label>Chave da API do Google (Places API New)</label><input type="password" id="cG" placeholder="cole a chave aqui" autocomplete="off">
+  <div class="row"><div><label>Limite mensal de chamadas ao Google</label><input type="number" id="cL" min="1"></div><div><label>Seu nome (aparece nas mensagens)</label><input type="text" id="cN"></div></div>
+  <label>Endereço base dos demos (ex.: https://demos-seunome.pages.dev)</label><input type="text" id="cU" placeholder="https://...">
+  <div class="chk"><input type="checkbox" id="cB"><label style="margin:0;color:inherit">Baixar as fotos para dentro do site (recomendado)</label></div>
+  <p class="jm">As chaves ficam só neste computador (config.json). Defina também um limite diário de requisições no Google Cloud para nunca ter surpresa na fatura.</p>
+  <div class="row"><button class="btn" id="cCancel">Fechar</button><button class="btn p" id="cSave">Salvar</button></div>
+</div></div>
+
+<div class="modal" id="mAjuda"><div class="card">
+  <h2>Se der erro: causa e solução</h2>
+  <ul class="pl">
+    <li><b>"Falta a chave do Google"</b>: crie a chave no Google Cloud, ative a Places API (New) e cole em Configurações. Enquanto isso, use a demonstração ou importe um CSV.</li>
+    <li><b>"Faturamento não ativado"</b>: o Google exige cartão no projeto, mas há cota gratuita mensal. Defina limite diário de requisições.</li>
+    <li><b>"Nenhum lead passou nos filtros"</b>: veja o resumo de descartados e afrouxe (nota mín., site "qualquer", sem "só celular").</li>
+    <li><b>Site do lead com certificado inválido ou fora do ar</b>: isso é argumento de venda, aparece em Resumo e já entra na mensagem.</li>
+    <li><b>Domínio "indefinido"</b>: a consulta pública falhou. Confirme no Registro.br antes de prometer.</li>
+    <li><b>WhatsApp abre mas sem conversa</b>: número fixo. Ligue e peça o WhatsApp de quem decide.</li>
+    <li><b>O site ficou genérico ou veio em inglês</b>: escolha a fonte de imagens, salve a opção, baixe um novo pacote e envie o prompt atualizado. Ele exige português brasileiro, identidade visual própria e movimento sutil; revise os fatos antes de publicar.</li>
+    <li><b>Envio em massa</b>: WhatsApp pode banir. Envie 1 a 1, poucos por dia, identifique-se e ofereça sair da lista.</li>
+  </ul>
+  <button class="btn p" onclick="fecha('mAjuda')">Entendi</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);let LEADS=[],SEL=new Set(),CUR=null,ESTADO={},TAB='resumo';
+const safeHref=s=>{try{const u=new URL(String(s??''),location.href);return ['http:','https:','mailto:','tel:'].includes(u.protocol)?u.href:''}catch(e){return ''}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m,ms=4500){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms)}
+async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Radar':'1'},body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({erro:'Resposta inválida do servidor.'}));if(!r.ok||j.erro)throw new Error(j.erro||('Erro '+r.status));return j}
+async function get(path){const r=await fetch(path);const j=await r.json();if(!r.ok||j.erro)throw new Error(j.erro||('Erro '+r.status));return j}
+function fecha(id){$('#'+id).classList.remove('on')}
+async function copia(t){try{await navigator.clipboard.writeText(t);toast('Copiado.',1500)}catch(e){toast('Não consegui copiar. Selecione o texto e use Ctrl+C.')}}
+async function estado(){ESTADO=await get('/api/estado');$('#uso').textContent=ESTADO.usado+'/'+ESTADO.limite;$('#usoBar').style.width=Math.min(100,ESTADO.usado/ESTADO.limite*100)+'%'}
+function cor(s){return s>=70?'#15803d':s>=45?'#b45309':'#64748b'}
+function tagSite(l){const m={sem_site:['sem site','g'],so_rede:['só rede social','g'],fraco:['site fraco'+(l.score_site!=null?' '+l.score_site:''),'o'],ok:['site ok','r'],nao_analisado:['site não analisado','']}[l.situacao]||['',''];return `<span class="tag ${m[1]}">${m[0]}</span>`}
+async function carregar(){try{LEADS=await get('/api/leads?status='+encodeURIComponent($('#fStatus').value)+'&q='+encodeURIComponent($('#q').value));desenha()}catch(e){toast(e.message)}}
+function desenha(){$('#cnt').textContent='('+LEADS.length+')';const el=$('#lista');
+  if(!LEADS.length){el.innerHTML='<div class="empty">Nenhum lead ainda. Faça uma busca, importe um CSV ou carregue a demonstração para testar o fluxo completo.</div>';return}
+  el.innerHTML=LEADS.map(l=>`<div class="lead ${CUR===l.id?'sel':''}" data-id="${esc(l.id)}"><input type="checkbox" ${SEL.has(l.id)?'checked':''} data-c="${esc(l.id)}"><div class="sc" style="background:${cor(l.oportunidade)}" title="Nota de oportunidade">${l.oportunidade}</div>
+  <div><div class="n">${esc(l.nome)}${l.demo?' <span class="tag">demo</span>':''}${l.revisado_por_usuario?' <span class="tag g">conferido</span>':' <span class="tag o">revisar</span>'}</div><div class="m">${esc(l.tipo||l.nicho)} · ${l.nota?('★ '+l.nota+' ('+l.avaliacoes+')'):'sem nota'} ${l.celular?'· celular':''}</div></div>
+  <div style="text-align:right">${tagSite(l)}${l.tem_site_gerado?'<span class="tag g">site legado</span>':''}<div class="m">${esc(l.status)}</div></div></div>`).join('')}
+$('#lista').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){c.checked?SEL.add(c.dataset.c):SEL.delete(c.dataset.c);return}const r=e.target.closest('.lead');if(r)abre(r.dataset.id)});
+async function abre(id,tab){CUR=id;if(tab)TAB=tab;desenha();$('#det').style.display='block';$('#det').innerHTML='<div class="empty">Carregando...</div>';try{render(await get('/api/lead?id='+encodeURIComponent(id)))}catch(e){toast(e.message)}}
+function editorForm(l){const e=l.editor||{};return `<div class="sub">EDITOR DA DEMONSTRAÇÃO</div><div class="editor">
+  <div class="edgrid"><div><label>Chamada principal · linha 1</label><input type="text" id="ed1" maxlength="90" value="${esc(e.hero_l1||'')}"></div><div><label>Chamada principal · linha 2</label><input type="text" id="ed2" maxlength="90" value="${esc(e.hero_l2||'')}"></div></div>
+  <label>Texto de abertura</label><textarea id="edtexto" maxlength="500">${esc(e.texto_abertura||'')}</textarea>
+  <label>Texto “Sobre”</label><textarea id="edsobre" maxlength="1600">${esc(e.sobre||'')}</textarea>
+  <label>Serviços · um por linha no formato Nome | descrição (máximo 8)</label><textarea id="edserv" maxlength="800">${esc(e.servicos_texto||'')}</textarea>
+  <div class="edgrid"><div><label>Cor principal</label><input type="color" id="edcor" value="${esc(e.cor||'#355e3b')}"></div><div><label>Trocar imagem de capa · PNG, JPEG ou WebP até 4 MB</label><input type="file" id="edimagem" accept="image/png,image/jpeg,image/webp"></div></div>
+  <div class="row" style="margin-top:.65rem"><button class="btn p" type="button" onclick="salvarEdicaoSite()">Salvar e atualizar prévia</button>${l.editor_tem_historico?'<button class="btn" type="button" onclick="desfazerEdicaoSite()">Desfazer última alteração</button>':''}</div>
+  <div class="jm" style="margin-top:.35rem">As alterações ficam neste computador. O site continua marcado como demonstração; publicar e contatar continuam sob sua decisão.</div></div>`}
+async function arquivoDataURL(f){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Não consegui ler a imagem.'));r.readAsDataURL(f)})}
+async function salvarEdicaoSite(){try{const f=$('#edimagem').files[0];if(f&&f.size>4_000_000)return toast('A imagem deve ter até 4 MB.');const imagem_data=f?await arquivoDataURL(f):'';await api('/api/editar-site',{id:CUR,hero_l1:$('#ed1').value,hero_l2:$('#ed2').value,texto_abertura:$('#edtexto').value,sobre:$('#edsobre').value,servicos_texto:$('#edserv').value,cor:$('#edcor').value,imagem_data});await carregar();await abre(CUR,'site');toast('Alterações salvas e prévia atualizada.')}catch(e){toast(e.message,6000)}}
+async function desfazerEdicaoSite(){try{await api('/api/desfazer-site',{id:CUR});await carregar();await abre(CUR,'site');toast('Última edição desfeita.')}catch(e){toast(e.message,6000)}}
+function render(d){const l=d.lead,a=l.analise||{};const T=(k,n)=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';render(DET)">${n}</button>`;window.DET=d;
+  let body='';
+  if(TAB==='resumo'){body=`<dl class="kv"><dt>Endereço</dt><dd>${esc(l.endereco||'-')}</dd><dt>Telefone</dt><dd>${esc(l.telefone||'-')} ${l.celular?'(celular)':''}</dd><dt>Site atual</dt><dd>${l.site?(safeHref(l.site)?`<a href="${esc(safeHref(l.site))}" target="_blank" rel="noopener noreferrer">${esc(l.site)}</a>`:esc(l.site)+' (link não clicável)'):'não tem'}</dd><dt>Google</dt><dd>${l.nota?('★ '+l.nota+' em '+l.avaliacoes+' avaliações'):'-'} ${safeHref(l.maps_url)?`· <a href="${esc(safeHref(l.maps_url))}" target="_blank" rel="noopener noreferrer">abrir no Maps</a>`:''}</dd><dt>Nicho</dt><dd>${esc(l.nicho)}</dd></dl>
+  <div class="sub">POR QUE É UMA BOA OPORTUNIDADE (${l.oportunidade}/100)</div><ul class="pl">${(l.motivos||[]).map(m=>`<li>${esc(m)}</li>`).join('')||'<li>-</li>'}</ul>
+  ${a.problemas&&a.problemas.length?`<div class="sub">SITE ATUAL${a.score!=null?': NOTA '+a.score+'/100':''}</div><ul class="pl">${a.problemas.map(p=>`<li class="sev${p.g}">${esc(p.t)}</li>`).join('')}</ul>`:''}
+  ${l.melhorias&&l.melhorias.length?`<div class="sub">O QUE O SITE NOVO RESOLVE</div><ul class="pl">${l.melhorias.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:''}
+  ${(l.reviews||[]).length?`<div class="sub">O QUE OS CLIENTES DIZEM (uso interno, não vai para o site)</div><ul class="pl">${l.reviews.slice(0,3).map(r=>`<li>${esc((r.texto||'').slice(0,160))}</li>`).join('')}</ul>`:''}
+  ${(l.avisos||[]).map(x=>`<div class="box">${esc(x)}</div>`).join('')}
+  <button class="btn s" onclick="reanalisa()">Reanalisar dados e site</button> <button class="btn s" onclick="exclui()">Excluir lead</button>`}
+  if(TAB==='dados'){body=`<div class="box">Edite aqui nome, contatos, links e informações. Marque a confirmação somente depois de conferir os dados nas fontes. Qualquer alteração posterior nos dados principais remove a confirmação e exige nova revisão.</div>
+  <div class="edgrid"><div><label>Nome do estabelecimento</label><input id="d_nome" maxlength="180" value="${esc(l.nome||'')}"></div><div><label>Categoria / especialidade</label><input id="d_tipo" maxlength="300" value="${esc(l.tipo||l.nicho||'')}"></div></div>
+  <label>Endereço completo</label><input id="d_endereco" maxlength="500" value="${esc(l.endereco||'')}">
+  <div class="edgrid"><div><label>Telefone público</label><input id="d_telefone" maxlength="100" value="${esc(l.telefone||'')}"></div><div><label>WhatsApp público</label><input id="d_whatsapp" maxlength="100" value="${esc(l.whatsapp||'')}"></div></div>
+  <div class="edgrid"><div><label>Site atual</label><input id="d_site" maxlength="1000" value="${esc(l.site||'')}"></div><div><label>Instagram</label><input id="d_instagram" maxlength="1000" value="${esc(l.instagram||a.instagram||'')}"></div></div>
+  <label>Linktree ou página de links</label><input id="d_linktree" maxlength="1000" value="${esc(l.linktree_url||'')}">
+  <div class="edgrid"><div><label>Nota no Google (se conferida)</label><input id="d_nota" inputmode="decimal" maxlength="20" value="${esc(l.nota_manual||l.nota||'')}"></div><div><label>Quantidade de avaliações (se conferida)</label><input id="d_avaliacoes" inputmode="numeric" maxlength="20" value="${esc(l.avaliacoes_manual??l.avaliacoes??'')}"></div></div>
+  <label>Link do Google Maps</label><input id="d_maps" maxlength="1500" value="${esc(l.maps_url||'')}">
+  <label>Outras fontes públicas (uma URL por linha)</label><textarea id="d_fontes" maxlength="5000">${esc(l.outras_fontes||'')}</textarea>
+  <label>Horários conferidos</label><textarea id="d_horarios" maxlength="3000">${esc(l.horario_manual||(l.horario||[]).join('\n'))}</textarea>
+  <label>Serviços confirmados (um por linha)</label><textarea id="d_servicos" maxlength="3000">${esc(l.servicos_manual||(a.servicos||[]).join('\n'))}</textarea>
+  <label>Descrição / informações confirmadas</label><textarea id="d_descricao" maxlength="5000">${esc(l.descricao_manual||a.sobre||l.resumo||'')}</textarea>
+  <label>Observações para a IA (inclua correções e o que não deve ser presumido)</label><textarea id="d_obs" maxlength="5000">${esc(l.observacoes_manual||'')}</textarea>
+  <div class="chk"><input type="checkbox" id="d_revisado" ${l.revisado_por_usuario?'checked':''}><label for="d_revisado" style="margin:0;color:inherit">Conferi os dados acima e as fontes. Pode incluir no pacote para a IA.</label></div>
+  <div class="row" style="margin-top:.7rem"><button class="btn p" onclick="salvarDadosLead()">Salvar dados e revisão</button><span class="jm">${l.revisado_por_usuario?'Revisado em '+esc(l.revisado_em||''):'Ainda não marcado como revisado.'}</span></div>`}
+  if(TAB==='site'){const fotos=l.fotos_upload||[];body=`<div class="box">Escolha como a IA deve montar as imagens: usar suas fotos, gerar imagens novas ou combinar as duas opções.</div>
+  <label>Como usar as imagens no site?</label><select id="modoImagens"><option value="enviadas" ${l.modo_imagens==='enviadas'?'selected':''}>Usar somente as fotos que enviei</option><option value="gerar" ${(!l.modo_imagens||l.modo_imagens==='gerar')?'selected':''}>Usar somente imagens geradas por IA</option><option value="ambas" ${l.modo_imagens==='ambas'?'selected':''}>Usar minhas fotos e complementar com imagens de IA</option></select>
+  <div class="sub">FOTOS DO ESTABELECIMENTO</div>
+  <label>Enviar até 40 fotos JPG, PNG ou WebP (máx. 3 MB por foto e 40 MB no total)</label><input type="file" id="fotosLead" accept="image/jpeg,image/png,image/webp" multiple>
+  <div class="jm">Para as opções que usam fotos, envie arquivos fornecidos pelo estabelecimento ou que você tenha autorização para usar. “As duas” usa as fotos como imagens reais do negócio e acrescenta imagens conceituais de IA. As fotos do Google Maps não são copiadas automaticamente.</div>
+  <div id="fotosSalvas" class="jm" style="margin-top:.4rem">${fotos.length?`<details><summary>${fotos.length}/40 fotos salvas — a IA escolherá as melhores</summary><ul>${fotos.map(f=>`<li>${esc(f.filename)}</li>`).join('')}</ul></details>`:'Nenhuma foto enviada.'}</div>
+  <div class="row" style="margin-top:.6rem"><button class="btn p" onclick="salvarMidiasLead()">Salvar escolha e fotos</button>${fotos.length?'<button class="btn" onclick="removerFotosLead()">Remover fotos enviadas</button>':''}</div>
+  <div class="sub">GERAR PACOTE</div><div class="row"><button class="btn p" onclick="baixarPacoteLead()">Baixar pacote deste lead</button><button class="btn" onclick="copiarInstrucaoV0()">Copiar instrução para o v0</button></div>
+  <div class="sub">O PACOTE CONTÉM</div><ul class="pl"><li>Briefing com os dados conferidos por você</li><li>Prompts em português para v0, Lovable, Bolt e Replit</li><li>Direção de arte com paleta justificada pelo nicho, composição própria e auditoria visual</li><li>Instruções de movimento perceptível, interação e acabamento responsivo</li><li>Imagens conforme sua escolha: fotos enviadas, imagens geradas ou combinação</li><li>Regras para não inventar informações do estabelecimento</li></ul>
+  <div class="sub">ABRIR UMA PLATAFORMA</div><div class="row"><a class="btn p" href="https://v0.app" target="_blank" rel="noopener noreferrer">v0 — testar primeiro</a><a class="btn" href="https://lovable.dev" target="_blank" rel="noopener noreferrer">Lovable</a><a class="btn" href="https://bolt.new" target="_blank" rel="noopener noreferrer">Bolt</a><a class="btn" href="https://replit.com" target="_blank" rel="noopener noreferrer">Replit</a></div>
+  <div class="jm" style="margin-top:.5rem">Para o v0: anexe o ZIP à conversa e cole a instrução copiada no botão acima (ou use INSTRUCAO-PARA-V0.txt dentro do ZIP). O Radar não envia dados à plataforma nem publica por você.</div>`}
+  if(TAB==='dominios'){const dm=l.dominios;body=`<button class="btn p" onclick="dominios()">${dm?'Sugerir e checar de novo':'Sugerir e checar domínios'}</button><div class="jm" style="margin:.4rem 0">Consulta pública (RDAP). "Livre" = não consta registrado; confirme no Registro.br antes de prometer.</div>
+  ${dm?`<table class="dm">${dm.itens.map(i=>`<tr><td><b>${esc(i.dominio)}</b><div class="jm">${esc(i.nota||'')}</div></td><td><span class="tag ${i.status==='livre'?'g':i.status==='ocupado'?'r':'o'}">${i.status}</span></td><td><button class="btn s" onclick="copia('${esc(i.dominio)}')">Copiar</button></td></tr>`).join('')}</table>`:''}`}
+  if(TAB==='contato'){const m=d.mensagens;body=`<div class="sub">LINK DO SITE/DEMO CRIADO NA PLATAFORMA</div><div class="row"><input type="text" id="durl" value="${esc(l.demo_url||'')}" placeholder="https://..."><button class="btn s" style="flex:0" onclick="salva({demo_url:$('#durl').value})">Salvar</button></div>
+  <div class="sub">CANAIS, DO MELHOR PARA O PIOR</div>${d.canais.map(c=>`<div class="ch ${c.forca}"><div class="t">${esc(c.rotulo)}</div><div class="d">${esc(c.valor)} · ${esc(c.dica)}</div><a class="btn s" href="${esc(safeHref(c.link)||'#')}" target="_blank" rel="noopener noreferrer">Abrir</a></div>`).join('')||'<div class="empty">Nenhum canal encontrado. Procure o Instagram ou o site do negócio manualmente.</div>'}
+  <div class="sub">MENSAGEM CURTA (WhatsApp / direct)</div><pre class="msg">${esc(m.curta)}</pre><button class="btn s" onclick="copia(DET.mensagens.curta)">Copiar</button>
+  <div class="sub">E-MAIL</div><pre class="msg">${esc(m.email)}</pre><button class="btn s" onclick="copia(DET.mensagens.email)">Copiar</button>
+  <div class="sub">FOLLOW-UP (2 a 5 dias depois)</div><pre class="msg">${esc(m.followup)}</pre><button class="btn s" onclick="copia(DET.mensagens.followup)">Copiar</button>
+  <div class="box">Envie 1 a 1, poucos por dia, e só se a demonstração estiver publicada e revisada. Não prometa resultado. Se pedirem para parar, pare.</div>
+  <div class="sub">ACOMPANHAMENTO</div><div class="row"><select id="st">${['novo','site_pronto','contatado','respondeu','vendido','descartado'].map(s=>`<option ${l.status===s?'selected':''}>${s}</option>`).join('')}</select><input type="date" id="fu" value="${esc(l.followup||'')}"></div>
+  <label>Notas</label><textarea id="nt">${esc(l.notas||'')}</textarea><button class="btn p s" onclick="salva({status:$('#st').value,followup:$('#fu').value,notas:$('#nt').value})">Salvar acompanhamento</button>`}
+  $('#det').innerHTML=`<h2>${esc(l.nome)}</h2><div class="tabs">${T('resumo','Resumo')}${T('dados','Dados e revisão')}${T('site','Pacote para IA')}${T('dominios','Domínios')}${T('contato','Contato')}</div>${body}`}
+async function salva(o){try{o.id=CUR;render(await api('/api/salvar',o));toast('Salvo.',1500);carregar()}catch(e){toast(e.message)}}
+async function salvarMidiasLead(){const input=$('#fotosLead'),files=[...(input.files||[])],modo=$('#modoImagens').value;let enviados=0;try{if(files.length>40)return toast('Escolha no máximo 40 fotos.');if(files.length&&modo==='gerar')return toast('Você selecionou imagens de IA. Troque a opção para usar fotos ou as duas antes de anexá-las.');const total=files.reduce((n,f)=>n+f.size,0);if(files.some(f=>f.size>3_000_000)||total>40_000_000)return toast('Cada foto pode ter até 3 MB e o total até 40 MB.');for(const f of files)if(!['image/jpeg','image/png','image/webp'].includes(f.type))return toast('Use fotos JPG, PNG ou WebP.');if(!files.length){await api('/api/midias-lead',{id:CUR,modo,fotos:[],substituir:false})}else{for(let i=0;i<files.length;i++){const f=files[i];$('#fotosSalvas').textContent=`Enviando foto ${i+1} de ${files.length}...`;const foto={nome:f.name,data:await arquivoDataURL(f)};await api('/api/midias-lead',{id:CUR,modo,fotos:[foto],substituir:i===0});enviados++}}await carregar();await abre(CUR,'site');toast(files.length?`${enviados} foto(s) salvas para a opção escolhida.`:'Escolha de imagens salva.')}catch(e){if(enviados){await carregar();await abre(CUR,'site');toast(`${enviados} de ${files.length} fotos enviadas; o restante falhou. ${e.message}`,9000)}else toast(e.message,6000)}}
+async function copiarInstrucaoV0(){const l=window.DET?.lead;if(!l)return toast('Abra um lead primeiro.');const modo=$('#modoImagens')?.value||l.modo_imagens||'gerar';let imagens=modo==='enviadas'?'Use as melhores fotos da pasta fotos-enviadas como fotos reais do estabelecimento; não gere substitutas.':modo==='ambas'?'Use as fotos enviadas e gere imagens conceituais adicionais, sem substituir as fotos reais.':'Não há fotos para usar; gere as imagens originais locais pedidas pelo prompt.';const mensagem=`Crie agora o site completo para ${l.nome} usando o ZIP que anexei. Abra o ZIP e localize a pasta cujo briefing.json corresponde a ${l.nome}. Leia briefing.json, PROMPT-V0.md e LEIA-ME.txt dessa pasta. Siga o prompt inteiro; não responda apenas resumindo os arquivos, não faça perguntas antes da primeira versão e não misture dados de outros leads. Complete o site da prévia para que seja uma proposta completa, atraente tanto para ${l.nome} quanto para o público desse negócio — não apenas uma demonstração visual. Organize os serviços, localização, horários e formas de contato que constam no briefing. Inclua uma chamada clara para o WhatsApp somente se houver número ou link confirmado no briefing. ${imagens} Antes de codificar, identifique o público, a ação principal e três características específicas deste lead; escolha uma direção visual própria e justifique paleta, tipografia e composição pelo briefing e pelas fotos. Evite os padrões automáticos de páginas de IA e escolha um ponto memorável. Crie UX moderna e motion perceptível, não só uma página estática: links de seção (como Conhecer o espaço) devem rolar suavemente até o destino, com offset do header e hash correto; implemente entrada escalonada do hero, revelação de seções ao rolar, microinterações e indicador de progresso discreto. Use Motion for React (pacote motion, import motion/react) se fizer sentido no stack existente; não misture bibliotecas nem instale dependências redundantes. Em fotos, faça carrossel de verdade com autoplay a cada 5 s, transição suave, setas, indicadores clicáveis, pausar/retomar, teclado e swipe se houver 2+ imagens; pause em hover/foco e desligue autoplay com prefers-reduced-motion. Com uma única foto, não invente slides. Mantenha conteúdo visível sem JS, evite scroll hijacking e parallax pesado. Reserve uma seção de tratamentos/serviços mesmo se faltarem dados: use sugestões do nicho marcadas como “sugestão — confirmar”, sem afirmar que são oferecidas. Torne ações reais ou indique o que está pendente. Confira na prévia a rolagem do CTA, galeria, teclado, movimento reduzido e layouts celular/desktop; corrija saltos, flicker e botões sem ação. Depois de implementar, critique a prévia em celular e desktop e corrija os três maiores problemas. Confira a rolagem do CTA, galeria, teclado, movimento reduzido, saltos e botões sem ação; não diga que verificou algo que não executou. Não invente credenciais, avaliações ou depoimentos; liste o que precisa confirmação. Mantenha o site editável e a prévia privada, sem publicar nem conectar domínio; responda em português brasileiro.`;await copia(mensagem)}
+async function removerFotosLead(){if(!confirm('Remover as fotos enviadas deste lead?'))return;try{await api('/api/midias-lead',{id:CUR,modo:'gerar',fotos:[],substituir:true});await carregar();await abre(CUR,'site');toast('Fotos removidas; a opção voltou para imagens geradas.')}catch(e){toast(e.message,6000)}}
+async function salvarDadosLead(){try{const body={id:CUR,nome:$('#d_nome').value,tipo:$('#d_tipo').value,endereco:$('#d_endereco').value,telefone:$('#d_telefone').value,whatsapp:$('#d_whatsapp').value,site:$('#d_site').value,instagram:$('#d_instagram').value,linktree_url:$('#d_linktree').value,nota_manual:$('#d_nota').value,avaliacoes_manual:$('#d_avaliacoes').value,maps_url:$('#d_maps').value,outras_fontes:$('#d_fontes').value,horario_manual:$('#d_horarios').value,servicos_manual:$('#d_servicos').value,descricao_manual:$('#d_descricao').value,observacoes_manual:$('#d_obs').value,revisado_por_usuario:$('#d_revisado').checked};await api('/api/salvar',body);await carregar();await abre(CUR,'dados');toast('Dados salvos. Confirme a revisão novamente após qualquer correção.')}catch(e){toast(e.message,6000)}}
+$('#bManual').onclick=async()=>{try{const nome=prompt('Nome do estabelecimento que você encontrou:');if(!nome||!nome.trim())return;const d=await api('/api/manual',{nome:nome.trim()});await carregar();await abre(d.lead.id,'dados');$('#d_nome').focus();$('#d_nome').select()}catch(e){toast(e.message)}};
+async function reanalisa(){toast('Analisando...',2000);try{render(await api('/api/enriquecer',{id:CUR}));carregar()}catch(e){toast(e.message)}}
+async function exclui(){if(!confirm('Excluir este lead?'))return;await api('/api/excluir',{id:CUR});CUR=null;$('#det').style.display='none';carregar()}
+async function dominios(){toast('Consultando disponibilidade...',3000);try{await api('/api/dominios',{id:CUR});abre(CUR,'dominios')}catch(e){toast(e.message)}}
+
+async function job(id,onTick){const p=$('#prog'),jm=$('#jm');p.style.display='block';jm.className='jm';
+  return new Promise(res=>{const t=setInterval(async()=>{try{const j=await get('/api/job?id='+id);p.firstElementChild.style.width=j.progresso+'%';jm.textContent=j.msg;if(j.estado!=='rodando'){clearInterval(t);if(j.estado==='erro')jm.className='jm err';res(j)}}catch(e){clearInterval(t);jm.textContent=e.message;jm.className='jm err';res(null)}},900)})}
+function baixarPacotes(ids){if(!ids.length)return toast('Marque ao menos um lead na lista.');const pend=LEADS.find(l=>ids.includes(l.id)&&!l.revisado_por_usuario);if(pend){toast('Revise os dados antes de exportar: '+pend.nome);abre(pend.id,'dados');return}location.href='/pacotes-ia.zip?ids='+encodeURIComponent(ids.join(','))}
+async function baixarPacoteLead(){if(!CUR)return toast('Abra um lead primeiro.');if(!window.DET?.lead?.revisado_por_usuario){TAB='dados';render(DET);return toast('Confira os dados na aba Dados e revisão antes de baixar.')}const input=$('#fotosLead'),modo=$('#modoImagens')?.value;if(input?.files?.length)return toast('Clique em “Salvar escolha e fotos” antes de baixar o pacote.');try{await api('/api/midias-lead',{id:CUR,modo,fotos:[],substituir:false});baixarPacotes([CUR])}catch(e){toast(e.message,6000)}}
+$('#bGerar').onclick=()=>baixarPacotes([...SEL]);
+$('#bAll').onclick=()=>{if(SEL.size===LEADS.length)SEL.clear();else LEADS.forEach(l=>SEL.add(l.id));desenha()};
+
+function filtros(){return{site:$('#fSite').value,nota_min:$('#fNota').value,aval_min:$('#fMin').value,aval_max:$('#fMax').value,so_celular:$('#fCel').checked,excluir_redes:$('#fRede').checked,excluir_palavras:$('#fExc').value.split(',').map(s=>s.trim()).filter(Boolean)}}
+function corpoBusca(){return{nichos:$('#nichos').value,areas:$('#areas').value,paginas:$('#fPag').value,max_chamadas:$('#fMaxC').value,filtros:filtros()}}
+let et;async function estima(){clearTimeout(et);et=setTimeout(async()=>{try{const e=await api('/api/estimar',corpoBusca());$('#est').innerHTML=`<b>${e.consultas}</b> busca(s), até <b>${e.chamadas_max}</b> chamadas. Mês: ${e.usado_mes}/${e.limite_mensal}.${e.aviso?`<div class="warn">${esc(e.aviso)}</div>`:''}`}catch(x){}},300)}
+const AMPLO="dentista\nclínica de estética\nsalão de beleza\nbarbearia\nadvogado\npsicólogo\nfisioterapia\nnutricionista\nclínica veterinária\npet shop\noficina mecânica\nacademia\npersonal trainer\nescola de idiomas\ncontador\nimobiliária";$('#bAmplo').onclick=()=>{$('#nichos').value=AMPLO;estima()};$('#bLimpa').onclick=()=>{$('#nichos').value='';estima()};
+['nichos','areas','fPag'].forEach(i=>$('#'+i).addEventListener('input',estima));
+$('#bBuscar').onclick=async()=>{const b=$('#bBuscar');b.disabled=true;try{const r=await api('/api/buscar',corpoBusca());const j=await job(r.job);await estado();await carregar();if(j&&j.estado==='erro')toast(j.msg,8000)}catch(e){toast(e.message,8000)}b.disabled=false};
+$('#bDemo').onclick=async()=>{await api('/api/demo');toast('Demonstração carregada: leads fictícios para testar o fluxo.');carregar()};
+$('#fCsv').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await api('/api/importar',{csv:await f.text()});toast(`${r.novas} lead(s) novos de ${r.lidas} linhas.`);carregar()}catch(x){toast(x.message)}e.target.value=''};
+$('#q').addEventListener('input',()=>{clearTimeout(window._q);window._q=setTimeout(carregar,250)});$('#fStatus').onchange=carregar;
+$('#bAjuda').onclick=()=>$('#mAjuda').classList.add('on');
+$('#bCfg').onclick=()=>{$('#cG').value=ESTADO.google_mask;$('#cL').value=ESTADO.limite;$('#cN').value=ESTADO.seu_nome;$('#cU').value=ESTADO.demo_base_url;$('#cB').checked=ESTADO.baixar_imagens;$('#mCfg').classList.add('on')};
+$('#cCancel').onclick=()=>fecha('mCfg');
+$('#cSave').onclick=async()=>{try{await api('/api/config',{google_maps_key:$('#cG').value,limite_mensal:+$('#cL').value||300,seu_nome:$('#cN').value,demo_base_url:$('#cU').value.trim(),baixar_imagens:$('#cB').checked});fecha('mCfg');await estado();toast('Configurações salvas.')}catch(e){toast(e.message)}};
+estado().then(()=>{carregar();estima()}).catch(e=>toast('Não consegui falar com o servidor: '+e.message));
+</script>
+</body>
+</html>
+
+
+
